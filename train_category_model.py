@@ -14,8 +14,8 @@ x_train = x_train / 255.0
 x_test = x_test / 255.0
 
 # Reshape for CNN
-#x_train = x_train.reshape(-1,28,28,1)
-#x_test = x_test.reshape(-1,28,28,1)
+x_train = x_train.reshape(-1,28,28,1)
+x_test = x_test.reshape(-1,28,28,1)
 
 # One-hot encode labels
 train_labels_cat = to_categorical(train_labels, 10)
@@ -26,7 +26,7 @@ class_names = ['T-shirt','Trouser','Pullover','Dress','Coat',
                'Sandal','Shirt','Sneaker','Bag','Ankle boot']
 
 # CNN Model
-"""
+
 model = Sequential([
     Conv2D(32, (3,3), activation='relu', input_shape=(28,28,1)),
     MaxPooling2D((2,2)),
@@ -38,11 +38,13 @@ model = Sequential([
     Dense(10, activation='softmax')
  ])
  
- model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
 model.summary()
+# Train model
+model.fit(x_train, train_labels_cat, epochs=5, batch_size=64, validation_split=0.1)
+# Evaluate
+test_loss, test_acc = model.evaluate(x_test, test_labels_cat)
 """
-
-
 model = Sequential([
     Input(shape=(28,28)),
     Flatten(),
@@ -53,14 +55,13 @@ model.compile(optimizer='adam',
               loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
               metrics=['accuracy'])
 model.fit(x_train, train_labels, epochs=10)
-# Train model
-# model.fit(x_train, train_labels_cat, epochs=5, batch_size=64, validation_split=0.1)
-
-# Evaluate
 test_loss, test_acc = model.evaluate(x_test, test_labels)
-#test_loss, test_acc = model.evaluate(x_test, test_labels_cat)
+"""
+
+
+
 print(f"Test Accuracy: {test_acc*100:.2f}%")
 
 # Save model
 model.save("models/category_model.keras")
-print("Model saved as fcategory_model.keras")
+print("Model saved as category_model.keras")

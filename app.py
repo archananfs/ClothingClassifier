@@ -4,6 +4,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from tensorflow.keras.models import load_model
 
+
 category_model = load_model("models/category_model.keras")
 color_model = load_model("models/color_model.keras")
 
@@ -32,8 +33,19 @@ if file:
 
     category = class_names[np.argmax(cat_pred)]
     color = color_names[np.argmax(col_pred)]
-    print("color: ", color)
-    print("category: ", category)
+
+    confidence = np.max(cat_pred) * 100
+    st.success(f"Predicted: {color} {category}")
+    st.info(f"Confidence: {confidence:.2f}%")
+    top3 = cat_pred[0].argsort()[-3:][::-1]
+
+    for i in top3:
+        st.write(f"{class_names[i]} : {cat_pred[0][i] * 100:.2f}%")
 
     st.image(img, caption="Uploaded Image")
     st.success(f"Predicted: {color} {category}")
+    print("color: ", color)
+    print("category: ", category)
+
+
+
